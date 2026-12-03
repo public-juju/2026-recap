@@ -52,6 +52,97 @@ function setSyncStatus(text) {
   if (el) el.textContent = text;
 }
 
+// ====================== Supabase 자동 재연결 & 오프라인 큐 ======================
+// Supabase가 일시 정지되었거나 네트워크가 끊겨 있는 동안 생긴 변경 사항을
+// 큐에 쌓아두고, 연결이 복구되면(폴링/온라인 이벤트/탭 복귀) 자동으로
+// 다시 동기화한다. 새로고침 없이도 복구되는 것이 목표.
+const PENDING_SYNC_KEY = "recap2026_pending_sync_v1";
+let reconnectTimer = null;
+let reconnecting = false;
+
+function loadPendingSync() {
+  try { return JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || "[]"); }
+  catch (e) { return []; }
+}
+function savePendingSync(ops) {
+  try { localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(ops)); }
+  catch (e) { console.warn("pending sync save failed", e); }
+}
+// op: { type: "upsert" | "delete", category, id }
+function queuePendingSync(op) {
+  const ops = loadPendingSync().filter(o => o.id !== op.id);
+  ops.push(op);
+  savePendingSync(ops);
+  scheduleReconnect();
+}
+
+function scheduleReconnect() {
+  if (!sb || reconnectTimer) return;
+  // 20초마다 백그라운드로 재시도
+  reconnectTimer = setInterval(attemptReconnect, 20000);
+  // 방금 재개됐을 수도 있으니 곧바로 한 번 더 시도
+  setTimeout(attemptReconnect, 3000);
+}
+
+function stopReconnectLoop() {
+  if (reconnectTimer) { clearInterval(reconnectTimer); reconnectTimer = null; }
+}
+
+async function attemptReconnect() {
+  if (!sb || reconnecting) return;
+  reconnecting = true;
+  try {
+    const { error: pingError } = await sb.from(TABLE).select("id").limit(1);
+    if (pingError) throw pingError;
+
+    // 연결 복구됨 — 끊겨 있는 동안 쌓인 변경 사항을 올려보낸다.
+    const ops = loadPendingSync();
+    if (ops.length) {
+      setSyncStatus("🔄 재연결됨 · 밀린 내용 동기화 중…");
+      const remaining = [];
+      for (const op of ops) {
+        try {
+          if (op.type === "delete") {
+            const { error } = await sb.from(TABLE).delete().eq("id", op.id);
+            if (error) throw error;
+          } else {
+            const item = (state[op.category] || []).find(i => i.id === op.id);
+            if (item) {
+              const { error } = await sb.from(TABLE).upsert({
+                id: item.id, category: op.category, payload: item, updated_at: new Date().toISOString()
+              });
+              if (error) throw error;
+            }
+          }
+          // ok
+        } catch (e) {
+          console.warn("pending sync flush failed for", op, e);
+          remaining.push(op);
+        }
+      }
+      savePendingSync(remaining);
+      if (remaining.length) {
+        setSyncStatus("⚠️ 일부 동기화 실패 · 재시도 예정");
+        return; // 아직 남은 큐가 있으니 폴링 루프는 유지
+      }
+    }
+
+    setSyncStatus("☁️ Supabase 연결됨");
+    stopReconnectLoop();
+  } catch (e) {
+    // 아직 복구 안 됨 — 조용히 다음 시도를 기다린다.
+  } finally {
+    reconnecting = false;
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => attemptReconnect());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") attemptReconnect();
+  });
+}
+
 async function initState() {
   if (sb) {
     try {
@@ -69,6 +160,7 @@ async function initState() {
     } catch (e) {
       console.warn("Supabase load failed, falling back to local storage", e);
       setSyncStatus("⚠️ 연결 실패 · 로컬 저장");
+      scheduleReconnect();
     }
   } else {
     setSyncStatus("💾 로컬 저장 모드");
@@ -87,7 +179,8 @@ async function persistUpsert(category, item) {
     if (error) throw error;
   } catch (e) {
     console.warn("supabase upsert failed", e);
-    setSyncStatus("⚠️ 저장 실패 · 로컬만 반영됨");
+    setSyncStatus("⚠️ 저장 실패 · 로컬만 반영됨 (재연결 시 자동 동기화)");
+    queuePendingSync({ type: "upsert", category, id: item.id });
   }
 }
 
@@ -100,7 +193,8 @@ async function persistDelete(category, id) {
     if (error) throw error;
   } catch (e) {
     console.warn("supabase delete failed", e);
-    setSyncStatus("⚠️ 삭제 실패 · 로컬만 반영됨");
+    setSyncStatus("⚠️ 삭제 실패 · 로컬만 반영됨 (재연결 시 자동 동기화)");
+    queuePendingSync({ type: "delete", category, id });
   }
 }
 

@@ -392,7 +392,6 @@ function render() {
   document.getElementById("insights").innerHTML = renderInsights(activeTab);
   document.getElementById("content").innerHTML = renderContent(activeTab);
   attachEvents();
-  if (activeTab === "travels") mountKoreaMap();
 
   // The tab bar's HTML is fully rebuilt every render, which resets its
   // horizontal scroll to the start — keep the active tab visible instead of
@@ -804,123 +803,11 @@ function movieCard(item) {
   </div>`;
 }
 
-const KOREA_REGIONS = [
-  { code: "gw", name: "강원", svgId: "gangwon", keywords: ["강원", "강릉", "춘천", "속초", "양양", "묵호", "동해"] },
-  { code: "gg", name: "경기", svgId: "gyeonggi", keywords: ["경기", "수원", "성남", "양평", "용인", "고양"] },
-  { code: "gb", name: "경북", svgId: "north-gyeongsang", keywords: ["경북", "경주", "포항", "안동", "울릉"] },
-  { code: "ic", name: "인천", svgId: "incheon", keywords: ["인천"] },
-  { code: "sl", name: "서울", svgId: "seoul", keywords: ["서울"] },
-  { code: "cb", name: "충북", svgId: "north-chungcheong", keywords: ["충북", "청주", "충주"] },
-  { code: "dg", name: "대구", svgId: "daegu", keywords: ["대구"] },
-  { code: "cn", name: "충남", svgId: "south-chungcheong", keywords: ["충남", "천안", "공주", "서산"] },
-  { code: "sj", name: "세종", svgId: "sejong", keywords: ["세종"] },
-  { code: "gn", name: "경남", svgId: "south-gyeongsang", keywords: ["경남", "창원", "진주", "통영", "거제"] },
-  { code: "us", name: "울산", svgId: "ulsan", keywords: ["울산"] },
-  { code: "jb", name: "전북", svgId: "north-jeolla", keywords: ["전북", "전주", "군산", "익산"] },
-  { code: "dj", name: "대전", svgId: "daejeon", keywords: ["대전"] },
-  { code: "bs", name: "부산", svgId: "busan", keywords: ["부산"] },
-  { code: "gj", name: "광주", svgId: "gwangju", keywords: ["광주"] },
-  { code: "jn", name: "전남", svgId: "south-jeolla", keywords: ["전남", "순천", "여수", "목포", "담양"] },
-  { code: "jj", name: "제주", svgId: "jeju", keywords: ["제주"] }
-];
-
-function matchRegion(destination) {
-  const d = destination || "";
-  for (const r of KOREA_REGIONS) {
-    if (r.keywords.some(k => d.includes(k))) return r.code;
-  }
-  return null;
-}
-
-function computeVisitedRegions() {
-  const domesticTravels = state.travels.filter(t => !t.international);
-  const visitedCodes = new Set();
-  const labelsByCode = {}; // code -> Set of destination texts as the person wrote them
-  const unmatched = [];
-  domesticTravels.forEach(t => {
-    const code = matchRegion(t.destination);
-    if (code) {
-      visitedCodes.add(code);
-      if (!labelsByCode[code]) labelsByCode[code] = new Set();
-      if (t.destination) labelsByCode[code].add(t.destination.replace(/\s*\([^)]*\)/g, "").trim());
-    } else if (t.destination) {
-      unmatched.push(t.destination);
-    }
-  });
-  const intlTravels = state.travels.filter(t => t.international);
-  return { visitedCodes, labelsByCode, unmatched, intlTravels };
-}
-
-function renderKoreaMap() {
-  const { unmatched, intlTravels } = computeVisitedRegions();
-
-  const intlHtml = intlTravels.length
-    ? `<div class="hint" style="text-align:center; margin-top:10px; margin-bottom:0;">✈️ 해외: ${intlTravels.map(t => escapeHtml(t.destination)).join(", ")}</div>`
-    : "";
-  const unmatchedHtml = unmatched.length
-    ? `<div class="hint" style="text-align:center; margin-top:4px; margin-bottom:0;">지도에서 못 찾은 목적지: ${unmatched.map(d => escapeHtml(d)).join(", ")}</div>`
-    : "";
-
-  return `
-    <div class="section-row"><h2>가본 지역</h2></div>
-    <div class="kr-svg-wrap" id="kr-map-svg-container"><div class="empty-state">지도를 불러오는 중…</div></div>
-    ${intlHtml}${unmatchedHtml}
-  `;
-}
-
-// The map SVG (real provincial boundaries) is fetched once and cached, then
-// injected and colored to match visited provinces — done after the content
-// is actually in the DOM, since fetching is async.
-let koreaSvgTextCache = null;
-async function mountKoreaMap() {
-  const container = document.getElementById("kr-map-svg-container");
-  if (!container) return;
-  try {
-    if (!koreaSvgTextCache) {
-      const res = await fetch("korea-map.svg");
-      koreaSvgTextCache = await res.text();
-    }
-    container.innerHTML = koreaSvgTextCache;
-    const svgEl = container.querySelector("svg");
-    if (!svgEl) return;
-    svgEl.classList.add("kr-svg-map");
-    const svgNS = "http://www.w3.org/2000/svg";
-
-    const { visitedCodes, labelsByCode } = computeVisitedRegions();
-    const visitedRegions = KOREA_REGIONS.filter(r => visitedCodes.has(r.code));
-
-    visitedRegions.forEach(r => {
-      const path = svgEl.querySelector(`path[id="${r.svgId}"]`);
-      if (!path) return;
-      path.classList.add("visited-province"); // subtle outline only — filling the
-      // whole province would be misleading when only one city in it was visited
-      // (e.g. 경주 is a small city, but 경북 the province is huge).
-
-      const labelText = Array.from(labelsByCode[r.code] || []).join(" · ") || r.name;
-      try {
-        const bbox = path.getBBox();
-        const cx = bbox.x + bbox.width / 2;
-        const cy = bbox.y + bbox.height / 2;
-
-        const text = document.createElementNS(svgNS, "text");
-        text.setAttribute("x", cx);
-        text.setAttribute("y", cy);
-        text.setAttribute("class", "kr-label");
-        text.textContent = labelText;
-        svgEl.appendChild(text);
-      } catch (e) { /* getBBox can fail before layout; skip label if so */ }
-    });
-  } catch (e) {
-    console.warn("Korea map load failed", e);
-    container.innerHTML = `<div class="empty-state">지도를 불러오지 못했어요.</div>`;
-  }
-}
-
 function renderTravelsTab() {
   const filtered = applyFilterSort("travels", state.travels);
   const addBtn = `<div class="section-row"><h2>여행 목록</h2><button class="btn primary" data-add="travels">+ 추가하기</button></div>`
     + renderFilterBar("travels", renderRegionFilter());
-  return renderKoreaMap() + addBtn + `<div class="grid" style="grid-template-columns:1fr;">${filtered.map(t => travelRow(t)).join("")}</div>`;
+  return addBtn + `<div class="grid" style="grid-template-columns:1fr;">${filtered.map(t => travelRow(t)).join("")}</div>`;
 }
 
 function fmtDateRange(a, b) {
@@ -957,7 +844,7 @@ function travelRow(t) {
       <div class="meta">
         <b>이동수단</b> ${escapeHtml(t.transport)} · <b>함께</b> ${escapeHtml(t.companions || "혼자")}<br>
         <b>추정 이동거리</b> 편도 약 ${Number(t.distanceKm || 0).toLocaleString()}km
-        ${total ? `<br><b>경비</b> ₩${total.toLocaleString()}` : ""}
+        ${total ? `<br><b>경비</b> ₩${total.toLocaleString()}${t.personalCost ? ` (개인경비 ₩${Number(t.personalCost).toLocaleString()})` : ""}` : ""}
       </div>
     </div>
     <div class="right">
@@ -1534,6 +1421,7 @@ function openEditModal(key, id) {
       <div class="field"><label>추정 편도 거리(km)</label><input id="f-km" type="number" value="${item.distanceKm || 0}"></div>
       <div class="field"><label>해외 여행인가요?</label><select id="f-intl"><option value="false" ${!item.international?"selected":""}>국내</option><option value="true" ${item.international?"selected":""}>해외</option></select></div>
       <div class="field"><label>총 여행 경비(원)</label><input id="f-cost" type="number" value="${item.cost || 0}"></div>
+      <div class="field"><label>그중 개인경비(원, 선택)</label><input id="f-pcost" type="number" value="${item.personalCost || 0}"></div>
       <div class="modal-actions">
         <button class="btn" id="modal-cancel">취소</button>
         <button class="btn primary" id="modal-save">저장</button>
@@ -1550,6 +1438,7 @@ function openEditModal(key, id) {
       item.international = document.getElementById("f-intl").value === "true";
       item.solo = /^혼자$/.test(item.companions.trim());
       item.cost = Number(document.getElementById("f-cost").value) || 0;
+      item.personalCost = Number(document.getElementById("f-pcost").value) || 0;
       delete item.costs;
       persistUpsert(key, item); closeModal(); render();
     };
@@ -1676,6 +1565,7 @@ function openAddModal(key) {
       <div class="field"><label>추정 편도 거리(km)</label><input id="f-km" type="number" value="0"></div>
       <div class="field"><label>해외 여행인가요?</label><select id="f-intl"><option value="false">국내</option><option value="true">해외</option></select></div>
       <div class="field"><label>총 여행 경비(원)</label><input id="f-cost" type="number" value="0"></div>
+      <div class="field"><label>그중 개인경비(원, 선택)</label><input id="f-pcost" type="number" value="0"></div>
       <div class="modal-actions">
         <button class="btn" id="modal-cancel">취소</button>
         <button class="btn primary" id="modal-save">추가</button>
@@ -1694,7 +1584,8 @@ function openAddModal(key) {
         companions, solo: /^혼자$/.test(companions),
         distanceKm: Number(document.getElementById("f-km").value) || 0,
         international: document.getElementById("f-intl").value === "true",
-        cost: Number(document.getElementById("f-cost").value) || 0
+        cost: Number(document.getElementById("f-cost").value) || 0,
+        personalCost: Number(document.getElementById("f-pcost").value) || 0
       };
       state.travels.push(newItem);
       persistUpsert("travels", newItem); closeModal(); render();
@@ -1885,6 +1776,28 @@ async function normalizeBroadcasterNames() {
   if (changed) render();
 }
 
+// 나트랑·멜버른 여행 경비를 이미 저장된 데이터(Supabase/로컬)에 한 번만 반영
+async function applyTripCostsOnce() {
+  const FLAG = "recap2026_trip_costs_v1";
+  try { if (localStorage.getItem(FLAG) === "done") return; } catch (e) {}
+  const targets = [
+    { dest: "나트랑", cost: 1227544, personalCost: 266722 },
+    { dest: "멜버른", cost: 3540691 }
+  ];
+  let changed = false;
+  targets.forEach(tg => {
+    const item = state.travels.find(t => (t.destination || "").includes(tg.dest));
+    if (!item) return;
+    item.cost = tg.cost;
+    if (tg.personalCost) item.personalCost = tg.personalCost;
+    delete item.costs;
+    persistUpsert("travels", item);
+    changed = true;
+  });
+  try { localStorage.setItem(FLAG, "done"); } catch (e) {}
+  if (changed) render();
+}
+
 // ====================== Init ======================
 async function boot() {
   updateClock();
@@ -1893,6 +1806,7 @@ async function boot() {
   await migrateOrderFields();
   await clearGenreField();
   await normalizeBroadcasterNames();
+  await applyTripCostsOnce();
   render();
 }
 boot();

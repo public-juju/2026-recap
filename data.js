@@ -114,12 +114,14 @@ const INITIAL_DATA = {
     {
       id: "t8", startDate: "2026-10-16", endDate: "2026-10-18",
       destination: "나트랑", transport: "비행기", international: true,
-      companions: "현진, 서연, 제시", solo: false, distanceKm: 2900
+      companions: "현진, 서연, 제시", solo: false, distanceKm: 2900,
+      cost: 1227544, personalCost: 266722
     },
     {
       id: "t9", startDate: "2026-11-20", endDate: "2026-11-26",
       destination: "멜버른", transport: "비행기", international: true,
-      companions: "제시", solo: false, distanceKm: 8058
+      companions: "제시", solo: false, distanceKm: 8058,
+      cost: 3540691
     }
   ],
 

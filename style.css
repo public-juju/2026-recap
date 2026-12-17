@@ -315,37 +315,6 @@ body {
 }
 .insight-dot.active { background: var(--accent-soft); width: 18px; border-radius: 999px; transition: width 0.2s ease; }
 
-/* ---------- Korea region map (real provincial shapes, via korea-map.svg) ---------- */
-.kr-svg-wrap {
-  max-width: 320px;
-  margin: 0 auto 18px;
-}
-.kr-svg-map {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-.kr-svg-map path {
-  fill: var(--rail);
-  stroke: #c9c9d1;
-  stroke-width: 1.2;
-  transition: fill 0.2s ease;
-}
-.kr-svg-map .kr-label {
-  font-family: "Pretendard", sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  fill: #26262c;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  paint-order: stroke;
-  stroke: #ffffff;
-  stroke-width: 2.4px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
 /* ---------- Section title / add button row ---------- */
 .section-row {
   display: flex;

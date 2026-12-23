@@ -839,7 +839,7 @@ function travelRow(t) {
       <div class="num">${fmtDateRange(t.startDate, t.endDate)}</div>
       <div class="tags">
         <span class="tag" style="background:${tagColor}">${t.international ? "해외" : "국내"}</span>
-        <span class="tag" style="background:${t.solo ? "#f59e0b" : "#0ea5e9"}">${t.solo ? "혼자" : "함께"}</span>
+        <span class="tag" style="background:${t.solo ? "#8b5cf6" : "#10b981"}">${t.solo ? "혼자" : "함께"}</span>
       </div>
     </div>
     <div class="body">

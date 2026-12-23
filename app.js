@@ -837,12 +837,15 @@ function travelRow(t) {
   <div class="list-stub" data-card-id="${t.id}">
     <div class="lead">
       <div class="num">${fmtDateRange(t.startDate, t.endDate)}</div>
-      <div class="tag" style="background:${tagColor}">${t.international ? "해외" : "국내"}</div>
+      <div class="tags">
+        <span class="tag" style="background:${tagColor}">${t.international ? "해외" : "국내"}</span>
+        <span class="tag" style="background:${t.solo ? "#f59e0b" : "#0ea5e9"}">${t.solo ? "혼자" : "함께"}</span>
+      </div>
     </div>
     <div class="body">
       <div class="title">${escapeHtml(t.destination)}</div>
       <div class="meta">
-        <b>이동수단</b> ${escapeHtml(t.transport)} · <b>동행</b> ${t.solo ? "혼자" : "함께"}<br>
+        <b>이동수단</b> ${escapeHtml(t.transport)}<br>
         <b>추정 이동거리</b> 편도 약 ${Number(t.distanceKm || 0).toLocaleString()}km
         ${total ? `<br><b>경비</b> ₩${total.toLocaleString()}${t.personalCost ? ` (개인경비 ₩${Number(t.personalCost).toLocaleString()})` : ""}` : ""}
       </div>

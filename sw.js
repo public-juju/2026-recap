@@ -1,11 +1,11 @@
-const CACHE_NAME = "recap2026-shell-v48";
+const CACHE_NAME = "recap2026-shell-v49";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=48",
-  "./app.js?v=48",
-  "./data.js?v=48",
-  "./config.js?v=48",
+  "./style.css?v=49",
+  "./app.js?v=49",
+  "./data.js?v=49",
+  "./config.js?v=49",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"

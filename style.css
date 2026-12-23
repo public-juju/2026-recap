@@ -574,8 +574,9 @@ body {
   padding-right: 16px;
 }
 .list-stub .lead .num { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.list-stub .lead .tags { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
 .list-stub .lead .tag {
-  margin-top: 4px;
+  margin-top: 0;
   display: inline-block;
   font-size: 10px;
   font-weight: 800;

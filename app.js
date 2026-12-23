@@ -807,7 +807,13 @@ function renderTravelsTab() {
   const filtered = applyFilterSort("travels", state.travels);
   const addBtn = `<div class="section-row"><h2>여행 목록</h2><button class="btn primary" data-add="travels">+ 추가하기</button></div>`
     + renderFilterBar("travels", renderRegionFilter());
-  return addBtn + `<div class="grid" style="grid-template-columns:1fr;">${filtered.map(t => travelRow(t)).join("")}</div>`;
+  const video = `
+    <div class="section-row"><h2>2026 이동 타임라인</h2></div>
+    <div class="travel-video-wrap">
+      <video class="travel-video" src="timeline-2026.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+      <div class="hint" style="text-align:center; margin-top:6px;">갤럭시 S25 Ultra 타임라인 영상</div>
+    </div>`;
+  return video + addBtn + `<div class="grid" style="grid-template-columns:1fr;">${filtered.map(t => travelRow(t)).join("")}</div>`;
 }
 
 function fmtDateRange(a, b) {

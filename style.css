@@ -315,6 +315,10 @@ body {
 }
 .insight-dot.active { background: var(--accent-soft); width: 18px; border-radius: 999px; transition: width 0.2s ease; }
 
+/* ---------- Travel timeline video ---------- */
+.travel-video-wrap { max-width: 360px; margin: 0 auto 18px; }
+.travel-video { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 16px; background: #fafaf8; }
+
 /* ---------- Section title / add button row ---------- */
 .section-row {
   display: flex;

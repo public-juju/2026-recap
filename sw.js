@@ -1,11 +1,11 @@
-const CACHE_NAME = "recap2026-shell-v45";
+const CACHE_NAME = "recap2026-shell-v46";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=45",
-  "./app.js?v=45",
-  "./data.js?v=45",
-  "./config.js?v=45",
+  "./style.css?v=46",
+  "./app.js?v=46",
+  "./data.js?v=46",
+  "./config.js?v=46",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -37,6 +37,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase/TMDB/Wikipedia/fonts: go straight to network
+  if (req.headers.has("range") || url.pathname.endsWith(".mp4")) return; // video streams straight from network
 
   event.respondWith(
     fetch(req)

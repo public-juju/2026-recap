@@ -79,7 +79,7 @@ const INITIAL_DATA = {
     {
       id: "t1", startDate: "2026-01-12", endDate: "2026-01-13",
       destination: "묵호·강릉", transport: "KTX", international: false,
-      companions: "묵호: 다영 / 강릉: 혼자", solo: false, distanceKm: 200
+      companions: "함께", solo: false, distanceKm: 200
     },
     {
       id: "t2", startDate: "2026-01-27", endDate: "2026-01-30",
@@ -89,7 +89,7 @@ const INITIAL_DATA = {
     {
       id: "t3", startDate: "2026-02-04", endDate: "2026-02-05",
       destination: "광주", transport: "비행기", international: false,
-      companions: "제시", solo: false, distanceKm: 267
+      companions: "함께", solo: false, distanceKm: 267
     },
     {
       id: "t4", startDate: "2026-02-09", endDate: "2026-02-09",
@@ -99,28 +99,28 @@ const INITIAL_DATA = {
     {
       id: "t5", startDate: "2026-04-25", endDate: "2026-04-26",
       destination: "양평 (템플스테이)", transport: "자차", international: false,
-      companions: "태인", solo: false, distanceKm: 60
+      companions: "함께", solo: false, distanceKm: 60
     },
     {
       id: "t6", startDate: "2026-05-30", endDate: "2026-05-31",
       destination: "순천", transport: "KTX", international: false,
-      companions: "제시", solo: false, distanceKm: 348
+      companions: "함께", solo: false, distanceKm: 348
     },
     {
       id: "t7", startDate: "2026-07-29", endDate: "2026-08-01",
       destination: "제주", transport: "비행기", international: false,
-      companions: "서연, 은경, 제시", solo: false, distanceKm: 449
+      companions: "함께", solo: false, distanceKm: 449
     },
     {
       id: "t8", startDate: "2026-10-16", endDate: "2026-10-18",
       destination: "나트랑", transport: "비행기", international: true,
-      companions: "현진, 서연, 제시", solo: false, distanceKm: 2900,
+      companions: "함께", solo: false, distanceKm: 2900,
       cost: 1227544, personalCost: 266722
     },
     {
       id: "t9", startDate: "2026-11-20", endDate: "2026-11-26",
       destination: "멜버른", transport: "비행기", international: true,
-      companions: "제시", solo: false, distanceKm: 8058,
+      companions: "함께", solo: false, distanceKm: 8058,
       cost: 3540691
     }
   ],

@@ -574,8 +574,6 @@ function buildInsightCards(tab) {
     const withOthers = list.length - solo;
     const totalKm = list.reduce((a, x) => a + (Number(x.distanceKm) || 0), 0);
     const totalSpent = list.reduce((a, x) => a + travelCostTotal(x), 0);
-    const flat = list.map(x => (x.companions || "").replace(/[가-힣]+:\s*/g, "")).join(",");
-    const companionCounts = topCounts([flat], /,/);
     const totalNights = list.reduce((a, x) => a + tripNights(x), 0);
     const totalDays = list.reduce((a, x) => a + tripNights(x) + 1, 0);
 
@@ -588,14 +586,10 @@ function buildInsightCards(tab) {
     if (totalSpent) {
       cards.push(statCard("SPENDING", "₩" + totalSpent.toLocaleString(), "총 여행 경비", `${list.length}번의 여행에 총 ₩${totalSpent.toLocaleString()}을 썼어요.`));
     }
-    if (companionCounts.length && companionCounts[0][1] > 1) {
-      cards.push(statCard("TOP COMPANION", companionCounts[0][0], "최다 동행", `${companionCounts[0][1]}회 함께했어요.`));
-    }
 
     const tags = [`#여행_${list.length}회`, `#${totalNights}박${totalDays}일`, `#국내_${domestic}회`, `#해외_${intl}회`, `#이동거리_${totalKm.toLocaleString()}km`];
     if (totalSpent) tags.push(`#여행경비_₩${totalSpent.toLocaleString()}`);
     const highlights = [];
-    if (companionCounts.length && companionCounts[0][1] > 1) highlights.push({ label: "최다 동행", value: companionCounts[0][0], sub: `${companionCounts[0][1]}회 함께함` });
     cards.push({
       kind: "summary", title: "2026 여행 결산",
       body: [`2026년, 여행을 총 ${list.length}번 다녀왔어요. 총 ${totalNights}박 ${totalDays}일, 국내 ${domestic}회 · 해외 ${intl}회, 추정 이동거리는 편도 총 ${totalKm.toLocaleString()}km예요.`],
@@ -846,9 +840,9 @@ function travelRow(t) {
       <div class="tag" style="background:${tagColor}">${t.international ? "해외" : "국내"}</div>
     </div>
     <div class="body">
-      <div class="title">${escapeHtml(t.destination)} ${t.solo ? "· 혼자" : ""}</div>
+      <div class="title">${escapeHtml(t.destination)}</div>
       <div class="meta">
-        <b>이동수단</b> ${escapeHtml(t.transport)} · <b>함께</b> ${escapeHtml(t.companions || "혼자")}<br>
+        <b>이동수단</b> ${escapeHtml(t.transport)} · <b>동행</b> ${t.solo ? "혼자" : "함께"}<br>
         <b>추정 이동거리</b> 편도 약 ${Number(t.distanceKm || 0).toLocaleString()}km
         ${total ? `<br><b>경비</b> ₩${total.toLocaleString()}${t.personalCost ? ` (개인경비 ₩${Number(t.personalCost).toLocaleString()})` : ""}` : ""}
       </div>
@@ -1423,7 +1417,7 @@ function openEditModal(key, id) {
       <div class="field"><label>시작일</label><input id="f-start" type="date" value="${item.startDate}"></div>
       <div class="field"><label>종료일</label><input id="f-end" type="date" value="${item.endDate}"></div>
       <div class="field"><label>이동수단</label><input id="f-transport" value="${escapeAttr(item.transport)}"></div>
-      <div class="field"><label>함께 (혼자면 "혼자")</label><input id="f-comp" value="${escapeAttr(item.companions || "")}"></div>
+      <div class="field"><label>혼자 / 함께</label><select id="f-comp"><option value="solo" ${item.solo?"selected":""}>혼자</option><option value="with" ${item.solo?"":"selected"}>함께</option></select></div>
       <div class="field"><label>추정 편도 거리(km)</label><input id="f-km" type="number" value="${item.distanceKm || 0}"></div>
       <div class="field"><label>해외 여행인가요?</label><select id="f-intl"><option value="false" ${!item.international?"selected":""}>국내</option><option value="true" ${item.international?"selected":""}>해외</option></select></div>
       <div class="field"><label>총 여행 경비(원)</label><input id="f-cost" type="number" value="${item.cost || 0}"></div>
@@ -1439,10 +1433,10 @@ function openEditModal(key, id) {
       item.startDate = document.getElementById("f-start").value;
       item.endDate = document.getElementById("f-end").value;
       item.transport = document.getElementById("f-transport").value.trim();
-      item.companions = document.getElementById("f-comp").value.trim();
       item.distanceKm = Number(document.getElementById("f-km").value) || 0;
       item.international = document.getElementById("f-intl").value === "true";
-      item.solo = /^혼자$/.test(item.companions.trim());
+      item.solo = document.getElementById("f-comp").value === "solo";
+      item.companions = item.solo ? "혼자" : "함께";
       item.cost = Number(document.getElementById("f-cost").value) || 0;
       item.personalCost = Number(document.getElementById("f-pcost").value) || 0;
       delete item.costs;
@@ -1567,7 +1561,7 @@ function openAddModal(key) {
       <div class="field"><label>시작일</label><input id="f-start" type="date"></div>
       <div class="field"><label>종료일</label><input id="f-end" type="date"></div>
       <div class="field"><label>이동수단</label><input id="f-transport" placeholder="KTX / 비행기 / 자차 등"></div>
-      <div class="field"><label>함께 (혼자면 "혼자")</label><input id="f-comp" value="혼자"></div>
+      <div class="field"><label>혼자 / 함께</label><select id="f-comp"><option value="solo">혼자</option><option value="with">함께</option></select></div>
       <div class="field"><label>추정 편도 거리(km)</label><input id="f-km" type="number" value="0"></div>
       <div class="field"><label>해외 여행인가요?</label><select id="f-intl"><option value="false">국내</option><option value="true">해외</option></select></div>
       <div class="field"><label>총 여행 경비(원)</label><input id="f-cost" type="number" value="0"></div>
@@ -1583,11 +1577,11 @@ function openAddModal(key) {
       const startDate = document.getElementById("f-start").value;
       if (!destination || !startDate) return;
       const endDate = document.getElementById("f-end").value || startDate;
-      const companions = document.getElementById("f-comp").value.trim() || "혼자";
+      const isSolo = document.getElementById("f-comp").value === "solo";
       const newItem = {
         id: uid("t"), destination, startDate, endDate,
         transport: document.getElementById("f-transport").value.trim(),
-        companions, solo: /^혼자$/.test(companions),
+        companions: isSolo ? "혼자" : "함께", solo: isSolo,
         distanceKm: Number(document.getElementById("f-km").value) || 0,
         international: document.getElementById("f-intl").value === "true",
         cost: Number(document.getElementById("f-cost").value) || 0,
@@ -1804,6 +1798,19 @@ async function applyTripCostsOnce() {
   if (changed) render();
 }
 
+// 여행의 동행인 이름은 지우고 혼자/함께 구분만 남김 (한 번만 실행)
+async function scrubTravelCompanionNames() {
+  const FLAG = "recap2026_travel_companions_scrub_v1";
+  try { if (localStorage.getItem(FLAG) === "done") return; } catch (e) {}
+  let changed = false;
+  state.travels.forEach(t => {
+    const want = t.solo ? "혼자" : "함께";
+    if (t.companions !== want) { t.companions = want; changed = true; persistUpsert("travels", t); }
+  });
+  try { localStorage.setItem(FLAG, "done"); } catch (e) {}
+  if (changed) render();
+}
+
 // ====================== Init ======================
 async function boot() {
   updateClock();
@@ -1813,6 +1820,7 @@ async function boot() {
   await clearGenreField();
   await normalizeBroadcasterNames();
   await applyTripCostsOnce();
+  await scrubTravelCompanionNames();
   render();
 }
 boot();

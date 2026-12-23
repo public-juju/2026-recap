@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="2026 결산">
 
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 <script>
   // Apply saved theme before first paint, to avoid a light-mode flash.
   try {
@@ -37,6 +37,7 @@
         <div class="gate-clock" id="gate-clock"></div>
         <span class="btn small" id="sync-status" style="pointer-events:none;">확인 중…</span>
         <button class="btn small" id="theme-toggle" title="다크모드 전환">🌙</button>
+        <button class="btn small" id="export-btn" title="현재 데이터를 JSON 파일로 내려받습니다">내보내기</button>
         <button class="btn small" id="reset-btn" title="모든 데이터를 초기 상태로 되돌립니다">초기화</button>
       </div>
     </div>
@@ -51,10 +52,11 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="config.js?v=55"></script>
-  <script src="data.js?v=55"></script>
-  <script src="app.js?v=55"></script>
+  <script src="config.js?v=56"></script>
+  <script src="data.js?v=56"></script>
+  <script src="app.js?v=56"></script>
   <script>
+    document.getElementById("export-btn").addEventListener("click", () => window.exportAllData());
     document.getElementById("reset-btn").addEventListener("click", async () => {
       if (!confirm("정말 모든 데이터를 초기 상태로 되돌릴까요? 직접 추가/수정한 내용이 모두 사라집니다.")) return;
       await window.resetAllData();

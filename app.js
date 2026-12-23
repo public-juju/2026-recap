@@ -198,6 +198,16 @@ async function persistDelete(category, id) {
   }
 }
 
+// 현재 저장된 전체 데이터를 JSON 파일로 내려받기 (영상/백업용)
+window.exportAllData = function () {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `2026결산_데이터_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 window.resetAllData = async function resetAllData() {
   if (sb) {
     try {

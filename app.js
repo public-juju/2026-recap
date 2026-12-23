@@ -814,7 +814,7 @@ function renderTravelsTab() {
   const video = `
     <div class="section-row"><h2>2026 이동 타임라인</h2></div>
     <div class="travel-video-wrap">
-      <video class="travel-video" src="timeline-2026-gtl.mp4" poster="timeline-2026-gtl-poster.jpg" playsinline controls preload="none"></video>
+      <video class="travel-video" src="timeline-2026-gtl-v2.mp4" poster="timeline-2026-gtl-v2-poster.jpg" playsinline controls preload="none"></video>
       <div class="hint" style="text-align:center; margin-top:6px;">구글 타임라인으로 만든 2026 이동 영상 · 눌러서 재생</div>
     </div>`;
   const group = (title, arr) => arr.length

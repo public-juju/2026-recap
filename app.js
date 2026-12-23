@@ -836,7 +836,7 @@ function travelCostTotal(t) {
 function travelRow(t) {
   const total = travelCostTotal(t);
   return `
-  <div class="list-stub" data-card-id="${t.id}">
+  <div class="list-stub${t.international ? " trip-intl" : ""}" data-card-id="${t.id}">
     <div class="lead">
       <div class="num">${fmtDateRange(t.startDate, t.endDate)}</div>
       <div class="tags">

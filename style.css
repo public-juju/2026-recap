@@ -558,6 +558,8 @@ body {
   box-shadow: 0 8px 20px rgba(0,0,0,0.176);
   position: relative;
 }
+.list-stub.trip-intl { background: #e9f3fa; }
+[data-theme="dark"] .list-stub.trip-intl { background: #212a33; }
 .list-stub .poster-thumb {
   flex: 0 0 56px;
   width: 56px;

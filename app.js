@@ -807,7 +807,10 @@ function renderTravelsTab() {
       <video class="travel-video" src="timeline-2026-gtl.mp4" poster="timeline-2026-gtl-poster.jpg" playsinline controls preload="none"></video>
       <div class="hint" style="text-align:center; margin-top:6px;">구글 타임라인으로 만든 2026 이동 영상 · 눌러서 재생</div>
     </div>`;
-  return video + addBtn + `<div class="hint" style="margin-bottom:8px;">카드 배경색: 국내 = 연한 하늘색 · 해외 = 연한 연두색</div><div class="grid" style="grid-template-columns:1fr;">${filtered.map(t => travelRow(t)).join("")}</div>`;
+  const group = (title, arr) => arr.length
+    ? `<div class="trip-group-title">${title} <span>${arr.length}</span></div><div class="grid" style="grid-template-columns:1fr;">${arr.map(t => travelRow(t)).join("")}</div>`
+    : "";
+  return video + addBtn + group("국내", filtered.filter(t => !t.international)) + group("해외", filtered.filter(t => t.international));
 }
 
 function fmtDateRange(a, b) {
@@ -833,7 +836,7 @@ function travelCostTotal(t) {
 function travelRow(t) {
   const total = travelCostTotal(t);
   return `
-  <div class="list-stub ${t.international ? "trip-intl" : "trip-domestic"}" data-card-id="${t.id}">
+  <div class="list-stub" data-card-id="${t.id}">
     <div class="lead">
       <div class="num">${fmtDateRange(t.startDate, t.endDate)}</div>
       <div class="tags">

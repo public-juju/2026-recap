@@ -319,6 +319,10 @@ body {
 .travel-video-wrap { max-width: 360px; margin: 0 auto 18px; }
 .travel-video { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 16px; background: #fafaf8; }
 
+/* ---------- Travel list groups (국내 / 해외) ---------- */
+.trip-group-title { font-size: 15px; font-weight: 800; margin: 18px 0 10px; color: var(--ink); }
+.trip-group-title span { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
+
 /* ---------- Section title / add button row ---------- */
 .section-row {
   display: flex;
@@ -553,10 +557,6 @@ body {
   box-shadow: 0 8px 20px rgba(0,0,0,0.22);
   position: relative;
 }
-.list-stub.trip-domestic { background: #e9f3fa; }
-.list-stub.trip-intl { background: #ecf6e3; }
-[data-theme="dark"] .list-stub.trip-domestic { background: #212a33; }
-[data-theme="dark"] .list-stub.trip-intl { background: #242d21; }
 .list-stub .poster-thumb {
   flex: 0 0 56px;
   width: 56px;
